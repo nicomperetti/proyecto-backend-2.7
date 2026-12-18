@@ -1,0 +1,22 @@
+import express from 'express';
+import cookieParser from 'cookie-parser';
+import passport from 'passport';
+import { configurePassport } from './config/passport.config.js';
+import sessionsRouter from './routes/sessions.router.js';
+import eventsRouter from './routes/events.router.js';
+import ticketsRouter from './routes/tickets.router.js';
+import { errorMiddleware } from './middlewares/error.middleware.js';
+import { notFoundMiddleware } from './middlewares/not-found.middleware.js';
+
+const app=express();
+app.use(express.json());
+app.use(cookieParser());
+configurePassport();
+app.use(passport.initialize());
+app.get('/api/health',(req,res)=>res.json({status:'success',message:'Servidor activo'}));
+app.use('/api/sessions',sessionsRouter);
+app.use('/api/events',eventsRouter);
+app.use('/api/tickets',ticketsRouter);
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
+export default app;

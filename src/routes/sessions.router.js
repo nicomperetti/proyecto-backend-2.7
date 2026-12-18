@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import passport from 'passport';
+import * as c from '../controllers/sessions.controller.js';
+import { authMiddleware } from '../middlewares/auth.middleware.js';
+import { authorize } from '../middlewares/authorize.middleware.js';
+const router=Router();
+router.post('/register',passport.authenticate('register',{session:false}),c.register);
+router.post('/login',(req,res,next)=>passport.authenticate('login',{session:false},(err,user)=>{if(err)return next(err);if(!user)return res.status(401).json({status:'error',message:'Credenciales inválidas'});req.user=user;return c.login(req,res);})(req,res,next));
+router.get('/current',authMiddleware,c.current);
+router.post('/logout',c.logout);
+router.get('/users',authMiddleware,authorize('admin'),c.users);
+export default router;
